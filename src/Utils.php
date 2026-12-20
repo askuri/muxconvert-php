@@ -53,7 +53,7 @@ final class Utils {
                         // this would also work, but it's slower:
                         //      unpack('C', $key[$pos % 16])[1],
                         // why is this necessary? legacy code by arc_
-                        ($pos / 17) % 8
+                        intdiv($pos, 17) % 8
         ));
     }
     
@@ -65,14 +65,22 @@ final class Utils {
      * @return string
      */
     public static function keyXORdata(string $key, string $data): string {
+        // the key stream repeats every lcm(16, 17 * 8) = 272 bytes, so it
+        // can be precomputed once instead of calling getKeyStreamByte()
+        // for every single byte of the payload
+        $keyStream = '';
+        for ($i = 0; $i < 272; $i++) {
+            $keyStream[$i] = self::getKeyStreamByte($key, $i);
+        }
+
         $return = "";
-        
+
         $length = strlen($data);
         for ($i = 0; $i < $length; $i++) {
             // XOR every byte of the input with the corresponding byte of the key
-            $return[$i] = $data[$i] ^ self::getKeyStreamByte($key, $i);
+            $return[$i] = $data[$i] ^ $keyStream[$i % 272];
         }
-        
+
         return $return;
     }
 

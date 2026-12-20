@@ -26,7 +26,7 @@ class Mux extends File {
     /**
      * @param string $fileContent content of a mux file
      */
-    public function __construct(string $fileContent = null) {
+    public function __construct(?string $fileContent = null) {
         
         if ($fileContent != null) {
             $this->magic   = substr($fileContent, 0, 9);
